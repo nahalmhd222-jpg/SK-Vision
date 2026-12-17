@@ -1069,5 +1069,36 @@ $('#go').addEventListener('click', async () => {
 });
 }
 </script>
+<style>
+#vrBtn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.55);color:#fff;border:1px solid #fff5;border-radius:12px;padding:8px 14px;font:600 14px sans-serif}
+#vrView{position:fixed;inset:0;z-index:40;background:#000;display:none}
+#vrView.on{display:flex}
+#vrView .eye{flex:1;position:relative;overflow:hidden;margin:70px 6px 50px;border-radius:14% / 22%;background:#111}
+#vrView video{width:100%;height:100%;object-fit:cover}
+#vrX{position:fixed;top:14px;left:16px;z-index:41;background:none;border:0;color:#fff;font-size:30px}
+</style>
+<button id="vrBtn">VR</button>
+<div id="vrView"><div class="eye"><video autoplay playsinline muted></video></div><div class="eye"><video autoplay playsinline muted></video></div></div>
+<button id="vrX" style="display:none" aria-label="Exit VR">&#10005;</button>
+<script>
+(() => {
+  const btn = document.getElementById('vrBtn');
+  const view = document.getElementById('vrView');
+  const exit = document.getElementById('vrX');
+  let stream = null;
+  async function openVR() {
+    try {
+      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      view.querySelectorAll('video').forEach(v => v.srcObject = stream);
+      view.classList.add('on'); exit.style.display = 'block'; btn.style.display = 'none';
+    } catch (e) { alert('Camera is blocked. Allow camera access in Chrome settings.'); }
+  }
+  function closeVR() {
+    view.classList.remove('on'); exit.style.display = 'none'; btn.style.display = 'block';
+  }
+  btn.addEventListener('click', openVR);
+  exit.addEventListener('click', closeVR);
+})();
+</script>
 </body>
 </html>
